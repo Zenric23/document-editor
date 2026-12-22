@@ -41,6 +41,7 @@ export default function App() {
       onLogout={async () => {
         await api.post("/auth/logout");
         queryClient.clear();
+        window.location.reload();
       }}
     />
   );

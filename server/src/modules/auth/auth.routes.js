@@ -30,10 +30,11 @@ export async function authRoutes(app) {
       );
     }
 
+    const isProduction = process.env.NODE_ENV === "production";
     reply.setCookie("token", result.token, {
       httpOnly: true,
-      secure: process.env.NODE_ENV === "production",
-      sameSite: "none",
+      secure: isProduction,
+      sameSite: isProduction ? "none" : "lax",
       path: "/",
       maxAge: 60 * 60 * 24 * 7,
     });
