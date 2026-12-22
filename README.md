@@ -104,10 +104,10 @@ Open http://localhost:5173.
 
 ## Demo Accounts
 
-| Role         | Email                    |
-| ------------ | ------------------------ |
-| Owner        | owner@example.com        |
-| Collaborator | collaborator@example.com |
+| Role         | Email                    | Password
+| ------------ | ------------------------ | ------------------------
+| Owner        | owner@example.com        | password123
+| Collaborator | collaborator@example.com | password321
 
 Passwords are configured through the backend environment variables.
 
