@@ -1,0 +1,28 @@
+
+.document-editor-content {
+  min-height: 450px;
+  outline: none;
+  padding: 12px 4px;
+  line-height: 1.7;
+}
+
+.document-editor-content h1 {
+  font-size: 2rem;
+}
+
+.document-editor-content h2 {
+  font-size: 1.5rem;
+}
+
+.document-editor-content p {
+  margin: 0.75rem 0;
+}
+
+.document-editor-content ul,
+.document-editor-content ol {
+  padding-left: 1.5rem;
+}
+
+.document-editor-content:focus {
+  outline: none;
+}
