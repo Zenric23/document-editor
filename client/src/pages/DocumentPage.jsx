@@ -8,6 +8,7 @@ import DocumentSidebar from "../components/layout/DocumentSidebar";
 import DocumentEditor from "../components/editor/DocumentEditor";
 import { api } from "../lib/api";
 import ShareDialog from "../components/sharing/SharingDialog";
+import ImportDocumentButton from "../components/ImportDocumentButton";
 
 export default function DocumentsPage({ user, onLogout }) {
   const queryClient = useQueryClient();
@@ -136,17 +137,25 @@ export default function DocumentsPage({ user, onLogout }) {
 
         <Grid gutter="lg">
           <Grid.Col span={{ base: 12, md: 3 }}>
-            <DocumentSidebar
-              documents={documents}
-              selectedId={selectedId}
-              onSelect={setSelectedId}
-              onCreate={() => createMutation.mutate()}
-              activeView={activeView}
-              onViewChange={(view) => {
-                setActiveView(view);
-                setSelectedId(null);
-              }}
-            />
+            <Stack gap="xs">
+              <ImportDocumentButton
+                onImported={(document) => {
+                  setActiveView("owned");
+                  setSelectedId(document._id);
+                }}
+              />
+              <DocumentSidebar
+                documents={documents}
+                selectedId={selectedId}
+                onSelect={setSelectedId}
+                onCreate={() => createMutation.mutate()}
+                activeView={activeView}
+                onViewChange={(view) => {
+                  setActiveView(view);
+                  setSelectedId(null);
+                }}
+              />
+            </Stack>
           </Grid.Col>
 
           <Grid.Col span={{ base: 12, md: 9 }}>
@@ -199,18 +208,6 @@ export default function DocumentsPage({ user, onLogout }) {
           </Grid.Col>
         </Grid>
       </Stack>
-
-      {/* <ShareDialog
-        opened={shareOpened}
-        onClose={() => setShareOpened(false)}
-        onShare={() => {
-          notifications.show({
-            title: "Coming next",
-            message: "Sharing API integration is the next step.",
-          });
-          setShareOpened(false);
-        }}
-      /> */}
     </AppLayout>
   );
 }

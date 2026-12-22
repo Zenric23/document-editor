@@ -1,23 +1,41 @@
 # Document Editor
 
-A collaborative document editor with rich-text formatting,
-document management, and role-based sharing.
+A web-based document editor that allows users to create, edit, import, and share documents with rich-text formatting.
+
+## Features
+
+- Create, rename, edit, save, and reopen documents.
+- Rich-text editing (bold, italic, underline, headings, and lists).
+- Import `.txt`, `.md`, and `.docx` files.
+- Share documents with other users.
+- Role-based permissions (Owner, Editor, Viewer).
+- Persistent document storage.
+- Optimistic concurrency control to prevent stale updates.
 
 ## Tech Stack
 
+**Frontend**
+
 - React + Vite
 - Mantine UI
-- Tiptap Rich Text Editor
+- Tiptap
+- TanStack Query
+- Axios
+
+**Backend**
+
+- Node.js
 - Fastify
 - MongoDB + Mongoose
-- TanStack Query
 - JWT Authentication
+- Zod
+- Vitest
 
 ## Prerequisites
 
 - Node.js 22+
 - npm
-- MongoDB Atlas account or local MongoDB
+- MongoDB Atlas or local MongoDB
 
 ## Installation
 
@@ -28,7 +46,7 @@ git clone YOUR_REPOSITORY_URL
 cd document-editor
 ```
 
-### Backend
+### Backend Setup
 
 ```bash
 cd server
@@ -45,8 +63,8 @@ JWT_SECRET=your_secret
 CLIENT_ORIGIN=http://localhost:5173
 UPLOAD_DIR=uploads
 MAX_UPLOAD_SIZE=5242880
-DEMO_OWNER_PASSWORD=your_demo_password
-DEMO_COLLABORATOR_PASSWORD=your_demo_password
+DEMO_OWNER_PASSWORD=your_password
+DEMO_COLLABORATOR_PASSWORD=your_password
 ```
 
 Seed demo accounts:
@@ -61,7 +79,7 @@ Start the backend:
 npm run dev
 ```
 
-### Frontend
+### Frontend Setup
 
 Open another terminal:
 
@@ -70,7 +88,7 @@ cd client
 npm install
 ```
 
-Create `.env`:
+Create a `.env` file:
 
 ```env
 VITE_API_URL=http://localhost:8080/api/v1
@@ -82,7 +100,7 @@ Start the frontend:
 npm run dev
 ```
 
-Open http://localhost:5173
+Open http://localhost:5173.
 
 ## Demo Accounts
 
@@ -91,14 +109,32 @@ Open http://localhost:5173
 | Owner        | owner@example.com        |
 | Collaborator | collaborator@example.com |
 
-Use the demo passwords configured for the environment.
+Passwords are configured through the backend environment variables.
 
-## Features
+## File Import
 
-- Create and manage documents
-- Rich text editing
-- Save and reopen documents
-- Import supported files
-- Share documents with other users
-- Viewer and editor permissions
-- Persistent document storage
+Supported formats:
+
+| Format  | Description                                              |
+| ------- | -------------------------------------------------------- |
+| `.txt`  | Plain text                                               |
+| `.md`   | Markdown with basic formatting                           |
+| `.docx` | Microsoft Word documents with supported basic formatting |
+
+Maximum upload size: 5 MB.
+
+Imported content is converted into Tiptap JSON and saved as a new document. Original uploaded files are not retained.
+
+## Running Tests
+
+Run backend automated tests:
+
+```bash
+cd server
+npm test
+```
+
+## Deployment
+
+- Frontend: YOUR_FRONTEND_URL
+- Backend: YOUR_BACKEND_URL
