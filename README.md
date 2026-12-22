@@ -136,5 +136,4 @@ npm test
 
 ## Deployment
 
-- Frontend: YOUR_FRONTEND_URL
-- Backend: YOUR_BACKEND_URL
+- App URL - https://document-editor-nu-virid.vercel.app/
