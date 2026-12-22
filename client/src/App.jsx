@@ -40,8 +40,11 @@ export default function App() {
       user={data}
       onLogout={async () => {
         await api.post("/auth/logout");
-        queryClient.clear();
-        window.location.reload();
+        await queryClient.cancelQueries();
+        queryClient.removeQueries({
+          predicate: (query) => query.queryKey[0] !== "auth",
+        });
+        queryClient.setQueryData(["auth", "me"], null);
       }}
     />
   );

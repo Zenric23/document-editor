@@ -30,12 +30,8 @@ export async function authRoutes(app) {
       );
     }
 
-    const isProduction = process.env.NODE_ENV === "production";
     reply.setCookie("token", result.token, {
-      httpOnly: true,
-      secure: isProduction,
-      sameSite: isProduction ? "none" : "lax",
-      path: "/",
+      ...getAuthCookieOptions(),
       maxAge: 60 * 60 * 24 * 7,
     });
 
@@ -70,9 +66,20 @@ export async function authRoutes(app) {
   });
 
   app.post("/logout", async (request, reply) => {
-    reply.clearCookie("token", { path: "/" });
+    reply.clearCookie("token", getAuthCookieOptions());
     return sendValidatedResponse(reply, messageResponseSchema, {
       message: "Logged out successfully.",
     });
   });
+}
+
+function getAuthCookieOptions() {
+  const isProduction = process.env.NODE_ENV === "production";
+
+  return {
+    httpOnly: true,
+    secure: isProduction,
+    sameSite: isProduction ? "none" : "lax",
+    path: "/",
+  };
 }

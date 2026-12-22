@@ -63,4 +63,18 @@ describe("login cookie options", () => {
     expect(response.headers["set-cookie"]).toContain("SameSite=None");
     expect(response.headers["set-cookie"]).toContain("Secure");
   });
+
+  it("clears production cookies using matching security attributes", async () => {
+    process.env.NODE_ENV = "production";
+
+    const response = await app.inject({
+      method: "POST",
+      url: "/logout",
+    });
+
+    expect(response.statusCode).toBe(200);
+    expect(response.headers["set-cookie"]).toContain("SameSite=None");
+    expect(response.headers["set-cookie"]).toContain("Secure");
+    expect(response.headers["set-cookie"]).toMatch(/Max-Age=0|Expires=/i);
+  });
 });
