@@ -4,6 +4,13 @@ import {
   updateDocumentShare,
   removeDocumentShare,
 } from "./sharing.service.js";
+import {
+  createDocumentShareBodySchema,
+  documentShareIdParamsSchema,
+  documentShareParamsSchema,
+  updateDocumentShareBodySchema,
+} from "./sharing.schema.js";
+import { validateRequest } from "../../utils/validate-request.js";
 
 export async function sharingRoutes(app) {
   app.post(
@@ -12,11 +19,27 @@ export async function sharingRoutes(app) {
       preHandler: [app.authenticate],
     },
     async (request, reply) => {
+      const params = validateRequest(
+        documentShareParamsSchema,
+        request.params,
+        reply,
+        "Invalid document ID.",
+      );
+      if (!params) return;
+
+      const body = validateRequest(
+        createDocumentShareBodySchema,
+        request.body,
+        reply,
+        "Invalid document share.",
+      );
+      if (!body) return;
+
       const result = await shareDocument({
-        documentId: request.params.documentId,
+        documentId: params.documentId,
         ownerId: request.user.sub,
-        email: request.body?.email || "",
-        role: request.body?.role,
+        email: body.email,
+        role: body.role,
       });
 
       if (result.status === "not_found") {
@@ -55,8 +78,16 @@ export async function sharingRoutes(app) {
       preHandler: [app.authenticate],
     },
     async (request, reply) => {
+      const params = validateRequest(
+        documentShareParamsSchema,
+        request.params,
+        reply,
+        "Invalid document ID.",
+      );
+      if (!params) return;
+
       const result = await listDocumentShares({
-        documentId: request.params.documentId,
+        documentId: params.documentId,
         ownerId: request.user.sub,
       });
 
@@ -78,11 +109,27 @@ export async function sharingRoutes(app) {
       preHandler: [app.authenticate],
     },
     async (request, reply) => {
+      const params = validateRequest(
+        documentShareIdParamsSchema,
+        request.params,
+        reply,
+        "Invalid document or share ID.",
+      );
+      if (!params) return;
+
+      const body = validateRequest(
+        updateDocumentShareBodySchema,
+        request.body,
+        reply,
+        "Invalid document share.",
+      );
+      if (!body) return;
+
       const result = await updateDocumentShare({
-        documentId: request.params.documentId,
-        shareId: request.params.shareId,
+        documentId: params.documentId,
+        shareId: params.shareId,
         ownerId: request.user.sub,
-        role: request.body?.role,
+        role: body.role,
       });
 
       if (result.status === "not_found") {
@@ -109,9 +156,17 @@ export async function sharingRoutes(app) {
       preHandler: [app.authenticate],
     },
     async (request, reply) => {
+      const params = validateRequest(
+        documentShareIdParamsSchema,
+        request.params,
+        reply,
+        "Invalid document or share ID.",
+      );
+      if (!params) return;
+
       const result = await removeDocumentShare({
-        documentId: request.params.documentId,
-        shareId: request.params.shareId,
+        documentId: params.documentId,
+        shareId: params.shareId,
         ownerId: request.user.sub,
       });
 

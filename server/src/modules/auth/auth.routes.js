@@ -1,21 +1,18 @@
 import { loginUser } from "./auth.service.js";
+import { demoLoginBodySchema } from "./auth.schema.js";
+import { validateRequest } from "../../utils/validate-request.js";
 
 export async function authRoutes(app) {
   app.post("/demo-login", async (request, reply) => {
-    const { email, password } = request.body || {};
+    const body = validateRequest(
+      demoLoginBodySchema,
+      request.body,
+      reply,
+      "Invalid email or password.",
+    );
+    if (!body) return;
 
-    if (
-      typeof email !== "string" ||
-      typeof password !== "string" ||
-      !email.trim() ||
-      !password
-    ) {
-      return reply.code(400).send({
-        message: "Email and password are required.",
-      });
-    }
-
-    const result = await loginUser(app, email, password);
+    const result = await loginUser(app, body.email, body.password);
 
     if (!result) {
       return reply.code(401).send({

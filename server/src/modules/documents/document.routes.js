@@ -5,35 +5,45 @@ import {
   updateDocument,
   deleteDocument,
 } from "./document.service.js";
+import {
+  createDocumentSchema,
+  documentParamsSchema,
+  listDocumentsQuerySchema,
+  updateDocumentSchema,
+} from "./document.schema.js";
+import { validateRequest } from "../../utils/validate-request.js";
 
 export async function documentRoutes(app) {
   // List documents owned by the current user.
   // Use ?view=shared to list documents shared with them.
-  app.get("/", { preHandler: app.authenticate }, async (request) => {
-    const view = request.query?.view === "shared" ? "shared" : "owned";
+  app.get("/", { preHandler: app.authenticate }, async (request, reply) => {
+    const query = validateRequest(
+      listDocumentsQuerySchema,
+      request.query,
+      reply,
+      "Invalid document list query.",
+    );
+    if (!query) return;
 
-    const documents = await listDocuments(request.user.sub, view);
+    const documents = await listDocuments(
+      request.user.sub,
+      query.view || "owned",
+    );
 
     return { documents };
   });
 
   // Create a document.
   app.post("/", { preHandler: app.authenticate }, async (request, reply) => {
-    const title = request.body?.title;
+    const body = validateRequest(
+      createDocumentSchema,
+      request.body || {},
+      reply,
+      "Invalid document body.",
+    );
+    if (!body) return;
 
-    if (title !== undefined && typeof title !== "string") {
-      return reply.code(400).send({
-        message: "Title must be a string.",
-      });
-    }
-
-    if (typeof title === "string" && title.length > 200) {
-      return reply.code(400).send({
-        message: "Title cannot exceed 200 characters.",
-      });
-    }
-
-    const document = await createDocument(request.user.sub, title);
+    const document = await createDocument(request.user.sub, body.title);
 
     return reply.code(201).send({ document });
   });
@@ -43,8 +53,16 @@ export async function documentRoutes(app) {
     "/:documentId",
     { preHandler: app.authenticate },
     async (request, reply) => {
+      const params = validateRequest(
+        documentParamsSchema,
+        request.params,
+        reply,
+        "Invalid document ID.",
+      );
+      if (!params) return;
+
       const access = await getDocumentAccess(
-        request.params.documentId,
+        params.documentId,
         request.user.sub,
       );
 
@@ -68,12 +86,26 @@ export async function documentRoutes(app) {
     "/:documentId",
     { preHandler: app.authenticate },
     async (request, reply) => {
-      console.log("wowew");
+      const params = validateRequest(
+        documentParamsSchema,
+        request.params,
+        reply,
+        "Invalid document ID.",
+      );
+      if (!params) return;
+
+      const body = validateRequest(
+        updateDocumentSchema,
+        request.body || {},
+        reply,
+        "Invalid document update.",
+      );
+      if (!body) return;
 
       const result = await updateDocument(
-        request.params.documentId,
+        params.documentId,
         request.user.sub,
-        request.body || {},
+        body,
       );
 
       if (result.status === "not_found") {
@@ -109,8 +141,16 @@ export async function documentRoutes(app) {
     "/:documentId",
     { preHandler: app.authenticate },
     async (request, reply) => {
+      const params = validateRequest(
+        documentParamsSchema,
+        request.params,
+        reply,
+        "Invalid document ID.",
+      );
+      if (!params) return;
+
       const result = await deleteDocument(
-        request.params.documentId,
+        params.documentId,
         request.user.sub,
       );
 
