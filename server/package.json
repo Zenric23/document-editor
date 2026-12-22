@@ -20,10 +20,17 @@
     "@fastify/jwt": "^10.2.9",
     "@fastify/multipart": "^10.1.10",
     "@fastify/rate-limit": "^11.3.1",
+    "@tiptap/core": "^3.35.3",
+    "@tiptap/extension-underline": "^3.35.3",
+    "@tiptap/html": "^3.35.3",
+    "@tiptap/starter-kit": "^3.35.3",
     "bcryptjs": "^3.0.3",
     "dotenv": "^18.0.10",
     "fastify": "^5.12.10",
+    "mammoth": "^1.13.1",
+    "marked": "^18.4.4",
     "mongoose": "^9.13.6",
+    "sanitize-html": "^2.19.0",
     "zod": "^4.6.7"
   },
   "devDependencies": {

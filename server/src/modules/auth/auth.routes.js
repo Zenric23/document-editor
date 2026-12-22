@@ -1,6 +1,13 @@
 import { loginUser } from "./auth.service.js";
 import { demoLoginBodySchema } from "./auth.schema.js";
-import { validateRequest } from "../../utils/validate-request.js";
+import {
+  sendValidatedResponse,
+  validateRequest,
+} from "../../utils/api-validation.js";
+import {
+  messageResponseSchema,
+  userEnvelopeResponseSchema,
+} from "../../utils/api-schemas.js";
 
 export async function authRoutes(app) {
   app.post("/demo-login", async (request, reply) => {
@@ -8,16 +15,19 @@ export async function authRoutes(app) {
       demoLoginBodySchema,
       request.body,
       reply,
-      "Invalid email or password.",
+      "Email and password are required.",
     );
     if (!body) return;
 
     const result = await loginUser(app, body.email, body.password);
 
     if (!result) {
-      return reply.code(401).send({
-        message: "Invalid email or password.",
-      });
+      return sendValidatedResponse(
+        reply,
+        messageResponseSchema,
+        { message: "Invalid email or password." },
+        401,
+      );
     }
 
     reply.setCookie("token", result.token, {
@@ -28,7 +38,11 @@ export async function authRoutes(app) {
       maxAge: 60 * 60 * 24 * 7,
     });
 
-    return { user: result.user };
+    return sendValidatedResponse(
+      reply,
+      userEnvelopeResponseSchema,
+      { user: result.user },
+    );
   });
 
   app.get("/me", { preHandler: app.authenticate }, async (request, reply) => {
@@ -37,22 +51,27 @@ export async function authRoutes(app) {
     const user = await User.findById(request.user.sub);
 
     if (!user) {
-      return reply.code(401).send({
-        message: "User no longer exists.",
-      });
+      return sendValidatedResponse(
+        reply,
+        messageResponseSchema,
+        { message: "User no longer exists." },
+        401,
+      );
     }
 
-    return {
+    return sendValidatedResponse(reply, userEnvelopeResponseSchema, {
       user: {
         id: user._id.toString(),
         name: user.name,
         email: user.email,
       },
-    };
+    });
   });
 
   app.post("/logout", async (request, reply) => {
     reply.clearCookie("token", { path: "/" });
-    return { message: "Logged out successfully." };
+    return sendValidatedResponse(reply, messageResponseSchema, {
+      message: "Logged out successfully.",
+    });
   });
 }

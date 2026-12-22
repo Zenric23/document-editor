@@ -11,7 +11,15 @@ import {
   listDocumentsQuerySchema,
   updateDocumentSchema,
 } from "./document.schema.js";
-import { validateRequest } from "../../utils/validate-request.js";
+import {
+  documentResponseEnvelopeSchema,
+  documentsResponseSchema,
+  messageResponseSchema,
+} from "../../utils/api-schemas.js";
+import {
+  sendValidatedResponse,
+  validateRequest,
+} from "../../utils/api-validation.js";
 
 export async function documentRoutes(app) {
   // List documents owned by the current user.
@@ -25,12 +33,13 @@ export async function documentRoutes(app) {
     );
     if (!query) return;
 
-    const documents = await listDocuments(
-      request.user.sub,
-      query.view || "owned",
-    );
+    const view = query.view === "shared" ? "shared" : "owned";
 
-    return { documents };
+    const documents = await listDocuments(request.user.sub, view);
+
+    return sendValidatedResponse(reply, documentsResponseSchema, {
+      documents,
+    });
   });
 
   // Create a document.
@@ -45,7 +54,12 @@ export async function documentRoutes(app) {
 
     const document = await createDocument(request.user.sub, body.title);
 
-    return reply.code(201).send({ document });
+    return sendValidatedResponse(
+      reply,
+      documentResponseEnvelopeSchema,
+      { document },
+      201,
+    );
   });
 
   // Get a document.
@@ -67,17 +81,20 @@ export async function documentRoutes(app) {
       );
 
       if (!access) {
-        return reply.code(404).send({
-          message: "Document not found.",
-        });
+        return sendValidatedResponse(
+          reply,
+          messageResponseSchema,
+          { message: "Document not found." },
+          404,
+        );
       }
 
-      return {
+      return sendValidatedResponse(reply, documentResponseEnvelopeSchema, {
         document: {
           ...access.document.toObject(),
           accessRole: access.role,
         },
-      };
+      });
     },
   );
 
@@ -109,30 +126,46 @@ export async function documentRoutes(app) {
       );
 
       if (result.status === "not_found") {
-        return reply.code(404).send({
-          message: "Document not found.",
-        });
+        return sendValidatedResponse(
+          reply,
+          messageResponseSchema,
+          { message: "Document not found." },
+          404,
+        );
       }
 
       if (result.status === "forbidden") {
-        return reply.code(403).send({
-          message: "You do not have permission to update this document.",
-        });
+        return sendValidatedResponse(
+          reply,
+          messageResponseSchema,
+          { message: "You do not have permission to update this document." },
+          403,
+        );
       }
 
       if (result.status === "conflict") {
-        return reply.code(409).send({
-          message: "This document has changed. Reload before saving again.",
-        });
+        return sendValidatedResponse(
+          reply,
+          messageResponseSchema,
+          { message: "This document has changed. Reload before saving again." },
+          409,
+        );
       }
 
       if (result.status === "invalid") {
-        return reply.code(400).send({
-          message: "Invalid document update.",
-        });
+        return sendValidatedResponse(
+          reply,
+          messageResponseSchema,
+          { message: "Invalid document update." },
+          400,
+        );
       }
 
-      return { document: result.document };
+      return sendValidatedResponse(
+        reply,
+        documentResponseEnvelopeSchema,
+        { document: result.document },
+      );
     },
   );
 
@@ -155,18 +188,26 @@ export async function documentRoutes(app) {
       );
 
       if (result.status === "not_found") {
-        return reply.code(404).send({
-          message: "Document not found.",
-        });
+        return sendValidatedResponse(
+          reply,
+          messageResponseSchema,
+          { message: "Document not found." },
+          404,
+        );
       }
 
       if (result.status === "forbidden") {
-        return reply.code(403).send({
-          message: "Only the document owner can delete it.",
-        });
+        return sendValidatedResponse(
+          reply,
+          messageResponseSchema,
+          { message: "Only the document owner can delete it." },
+          403,
+        );
       }
 
-      return { message: "Document deleted successfully." };
+      return sendValidatedResponse(reply, messageResponseSchema, {
+        message: "Document deleted successfully.",
+      });
     },
   );
 }

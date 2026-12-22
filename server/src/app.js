@@ -11,6 +11,9 @@ import { registerAuth } from "./plugins/auth.js";
 import { authRoutes } from "./modules/auth/auth.routes.js";
 import { documentRoutes } from "./modules/documents/document.routes.js";
 import { sharingRoutes } from "./modules/sharing/sharing.routes.js";
+import { uploadRoutes } from "./modules/uploads/upload.routes.js";
+import { healthResponseSchema } from "./utils/api-schemas.js";
+import { sendValidatedResponse } from "./utils/api-validation.js";
 
 export async function buildApp() {
   const app = Fastify({ logger: true });
@@ -48,11 +51,16 @@ export async function buildApp() {
 
   await registerAuth(app);
 
-  app.get("/health", async () => ({ status: "ok" }));
+  app.get("/health", async (_request, reply) =>
+    sendValidatedResponse(reply, healthResponseSchema, { status: "ok" }),
+  );
 
   await app.register(authRoutes, { prefix: "/api/v1/auth" });
   await app.register(documentRoutes, { prefix: "/api/v1/documents" });
   await app.register(sharingRoutes, {
+    prefix: "/api/v1/documents",
+  });
+  await app.register(uploadRoutes, {
     prefix: "/api/v1/documents",
   });
 
